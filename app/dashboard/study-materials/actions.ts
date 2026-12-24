@@ -89,7 +89,7 @@ export async function createStudyMaterialSignedUrlAction(
 
   if (
     typeof materialId !== "string" ||
-    !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(materialId) ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(materialId) ||
     (disposition !== "view" && disposition !== "download")
   ) {
     return {
@@ -117,6 +117,9 @@ export async function createStudyMaterialSignedUrlAction(
   }
 
   if (!material) {
+    console.error("[study-materials] Published material lookup returned no row", {
+      materialId,
+    });
     return {
       error: "This study material is not available.",
       fileName: null,
