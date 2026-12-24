@@ -79,9 +79,9 @@ export function StudyMaterialsLibrary({
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(initialPage.error);
-  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
   const [savedIds, setSavedIds] = useState(() => new Set(savedReferenceIds));
-  const [viewingId, setViewingId] = useState<string | null>(null);
+  const [viewingId, setViewingId] = useState<number | null>(null);
   const [saveToast, setSaveToast] = useState<string | null>(null);
   const previousFilters = useRef<StudyMaterialsFilters>({
     search: "",

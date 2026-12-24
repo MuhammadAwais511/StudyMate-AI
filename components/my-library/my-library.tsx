@@ -125,9 +125,16 @@ export function MyLibrary({ initialItems, initialError }: MyLibraryProps) {
 
   async function openPdf(item: SavedResource, disposition: "view" | "download") {
     setBusy(`${disposition}:${item.resourceId}`);
+    const numericStudyMaterialId = Number(item.resourceId);
     const signed =
       item.resourceType === "study_material"
-        ? await createStudyMaterialSignedUrlAction(item.resourceId, disposition)
+        ? await createStudyMaterialSignedUrlAction(
+            Number.isSafeInteger(numericStudyMaterialId) &&
+              numericStudyMaterialId > 0
+              ? numericStudyMaterialId
+              : 0,
+            disposition,
+          )
         : await createPastPaperSignedUrlAction(Number(item.resourceId), disposition);
     setBusy(null);
     if (signed.error !== null) {

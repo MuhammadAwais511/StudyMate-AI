@@ -1,5 +1,5 @@
 export interface StudyMaterial {
-  id: string;
+  id: number;
   title: string;
   description: string;
   classLevel: number;

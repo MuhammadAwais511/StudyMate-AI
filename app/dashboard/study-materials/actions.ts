@@ -87,23 +87,15 @@ export async function createStudyMaterialSignedUrlAction(
 ): Promise<StudyMaterialSignedUrlResult> {
   await requireAuthenticatedUser();
 
-  const materialIdIsString = typeof materialId === "string";
-  const materialIdFormatValid =
-    materialIdIsString &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      materialId,
-    );
   const dispositionValid =
     disposition === "view" || disposition === "download";
 
-  if (!materialIdFormatValid || !dispositionValid) {
-    console.error("[study-materials] Invalid signed URL request", {
-      materialIdType: typeof materialId,
-      materialIdLength:
-        typeof materialId === "string" ? materialId.length : null,
-      materialIdFormatValid,
-      dispositionValid,
-    });
+  if (
+    typeof materialId !== "number" ||
+    !Number.isSafeInteger(materialId) ||
+    materialId <= 0 ||
+    !dispositionValid
+  ) {
     return {
       error: "This study material is not available.",
       fileName: null,
@@ -129,9 +121,6 @@ export async function createStudyMaterialSignedUrlAction(
   }
 
   if (!material) {
-    console.error(
-      "[study-materials] Published material lookup returned no row",
-    );
     return {
       error: "This study material is not available.",
       fileName: null,
@@ -139,21 +128,12 @@ export async function createStudyMaterialSignedUrlAction(
     };
   }
 
-  console.info("[study-materials] Published material lookup succeeded");
-
   if (
     !isValidStoragePath(material.file_path) ||
     material.file_name.trim().length === 0 ||
     material.file_name.includes("/") ||
     material.file_name.includes("\\")
   ) {
-    console.error("[study-materials] Invalid PDF metadata", {
-      storagePathFormatValid: isValidStoragePath(material.file_path),
-      fileNamePresent: material.file_name.trim().length > 0,
-      fileNameIsBasename:
-        !material.file_name.includes("/") &&
-        !material.file_name.includes("\\"),
-    });
     return {
       error: "This study material does not have a valid PDF file.",
       fileName: null,
@@ -179,9 +159,6 @@ export async function createStudyMaterialSignedUrlAction(
     };
   }
 
-  console.info("[study-materials] Signed URL created successfully", {
-    disposition,
-  });
   return {
     error: null,
     fileName: material.file_name,

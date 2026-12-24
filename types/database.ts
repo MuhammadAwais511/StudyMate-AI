@@ -1,5 +1,5 @@
 export type StudyMaterialRow = {
-  id: string;
+  id: number;
   title: string;
   description: string;
   class_level: number;
@@ -15,7 +15,7 @@ export type StudyMaterialRow = {
 };
 
 export type StudyMaterialSearchRow = {
-  id: string;
+  id: number;
   title: string;
   description: string;
   class_level: number;

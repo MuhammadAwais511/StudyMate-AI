@@ -20,7 +20,8 @@ export async function getMyLibraryResources(
 
   const studyIds = (saved ?? [])
     .filter((item) => item.resource_type === "study_material")
-    .map((item) => item.resource_id);
+    .map((item) => Number(item.resource_id))
+    .filter((id) => Number.isSafeInteger(id) && id > 0);
   const paperIds = (saved ?? [])
     .filter((item) => item.resource_type === "past_paper")
     .map((item) => item.resource_id);
