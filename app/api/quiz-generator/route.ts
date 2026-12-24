@@ -1,0 +1,412 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
+import { GoogleGenAI } from "@google/genai";
+import { NextResponse } from "next/server";
+
+import { requireAuthenticatedUser } from "@/utils/supabase/authenticated-user";
+
+const classes = [9, 10, 11, 12];
+const subjects = [
+  "Physics",
+  "Chemistry",
+  "Biology",
+  "Mathematics",
+  "English",
+  "Computer Science",
+  "Urdu",
+  "Pakistan Studies",
+];
+const difficulties = ["Easy", "Medium", "Hard"];
+const questionCounts = [5, 10, 15, 20];
+const questionTypes = ["mcq", "true-false", "mixed"];
+
+interface GeneratedQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+  correctAnswerIndex: number;
+  explanation: string;
+  type: "mcq" | "true-false";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function cookieSecret() {
+  return createHash("sha256")
+    .update(process.env.QUIZ_SESSION_SECRET || process.env.GEMINI_API_KEY || "")
+    .digest();
+}
+
+function encryptAnswerKey(payload: object) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", cookieSecret(), iv);
+  const encrypted = Buffer.concat([
+    cipher.update(JSON.stringify(payload), "utf8"),
+    cipher.final(),
+  ]);
+  const tag = cipher.getAuthTag();
+  return [iv, tag, encrypted].map((value) => value.toString("base64url")).join(".");
+}
+
+function decryptAnswerKey(value: string) {
+  try {
+    const [ivPart, tagPart, encryptedPart] = value.split(".");
+    if (!ivPart || !tagPart || !encryptedPart) return null;
+    const decipher = createDecipheriv(
+      "aes-256-gcm",
+      cookieSecret(),
+      Buffer.from(ivPart, "base64url"),
+    );
+    decipher.setAuthTag(Buffer.from(tagPart, "base64url"));
+    const decrypted = Buffer.concat([
+      decipher.update(Buffer.from(encryptedPart, "base64url")),
+      decipher.final(),
+    ]);
+    const parsed: unknown = JSON.parse(decrypted.toString("utf8"));
+    return isRecord(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function readCookie(request: Request, name: string) {
+  const cookie = request.headers.get("cookie") || "";
+  return cookie
+    .split(";")
+    .map((item) => item.trim())
+    .find((item) => item.startsWith(`${name}=`)
+    )
+    ?.slice(name.length + 1);
+}
+
+function parseJsonModelText(text: string) {
+  const trimmed = text.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+  return JSON.parse(fenced ? fenced[1] : trimmed) as unknown;
+}
+
+function normalizeMathText(value: string) {
+  let normalized = value
+    .replace(/\$\$([\s\S]*?)\$\$/g, "$1")
+    .replace(/\$([^$\n]+)\$/g, "$1")
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)")
+    .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)")
+    .replace(/\\sqrt\s*\(([^)]+)\)/g, "√($1)")
+    .replace(/\^\\?\{([^{}]+)\}/g, "^($1)")
+    .replace(/\\pi\b/g, "π")
+    .replace(/\\times\b/g, "×")
+    .replace(/\\div\b/g, "÷")
+    .replace(/\\pm\b/g, "±")
+    .replace(/\\le\b/g, "≤")
+    .replace(/\\ge\b/g, "≥")
+    .replace(/\\neq\b/g, "≠")
+    .replace(/\\cdot\b/g, "·")
+    .replace(/\\\\/g, "")
+    .replace(/\\([a-zA-Z]+)/g, "$1");
+  normalized = normalized
+    .replace(/\{\}/g, "")
+    .replace(/\{([^{}]+)\}/g, "$1");
+  return normalized.trim();
+}
+
+function validateGeneratedQuestions(value: unknown, expectedCount: number) {
+  if (!isRecord(value) || !Array.isArray(value.questions)) return null;
+  if (value.questions.length !== expectedCount) return null;
+
+  const questions: GeneratedQuestion[] = [];
+  const prompts = new Set<string>();
+
+  for (const [index, raw] of value.questions.entries()) {
+    if (!isRecord(raw)) return null;
+    const prompt = typeof raw.prompt === "string" ? raw.prompt.trim() : "";
+    const explanation =
+      typeof raw.explanation === "string" ? raw.explanation.trim() : "";
+    const type = raw.type;
+    const options = raw.options;
+    const correctAnswerIndex = raw.correctAnswerIndex;
+    if (
+      prompt.length < 8 ||
+      prompts.has(prompt.toLowerCase()) ||
+      explanation.length < 8 ||
+      (type !== "mcq" && type !== "true-false") ||
+      !Array.isArray(options) ||
+      typeof correctAnswerIndex !== "number" ||
+      !Number.isInteger(correctAnswerIndex)
+    ) {
+      return null;
+    }
+
+    if (
+      type === "mcq" &&
+      (options.length !== 4 ||
+        !options.every((option) => typeof option === "string" && option.trim()))
+    ) {
+      return null;
+    }
+    if (
+      type === "true-false" &&
+      (options.length !== 2 ||
+        options[0]?.toString().toLowerCase() !== "true" ||
+        options[1]?.toString().toLowerCase() !== "false")
+    ) {
+      return null;
+    }
+    if (
+      correctAnswerIndex < 0 ||
+      correctAnswerIndex >= options.length
+    ) {
+      return null;
+    }
+
+    prompts.add(prompt.toLowerCase());
+    questions.push({
+      id: `q-${index + 1}`,
+      prompt,
+      options: options.map((option) => String(option).trim()),
+      correctAnswerIndex,
+      explanation,
+      type,
+    });
+  }
+
+  return questions;
+}
+
+export async function POST(request: Request) {
+  const supabaseUser = await requireAuthenticatedUser();
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  if (body.action === "submit") {
+    const answers = body.answers;
+    const encryptedKey = readCookie(request, "studymate_quiz_key");
+    const key = encryptedKey ? decryptAnswerKey(encryptedKey) : null;
+    const storedAnswers = key && Array.isArray(key.answers)
+      ? (key.answers as unknown[])
+      : null;
+    if (
+      !Array.isArray(answers) ||
+      !key ||
+      key.userId !== supabaseUser.id ||
+      !storedAnswers ||
+      answers.length !== storedAnswers.length ||
+      !storedAnswers.every(
+        (answer) =>
+          typeof answer === "number" &&
+          Number.isInteger(answer) &&
+          answer >= 0,
+      )
+    ) {
+      return NextResponse.json(
+        { error: "This quiz session is invalid or has expired." },
+        { status: 400 },
+      );
+    }
+
+    const normalizedAnswers = answers.map((answer) =>
+      typeof answer === "number" && Number.isInteger(answer) && answer >= 0
+        ? answer
+        : null,
+    );
+    const review = (key.review as unknown[]).map((raw, index) => {
+      const question = raw as Record<string, unknown>;
+      const correctIndex = storedAnswers[index] as number;
+      const selectedIndex = normalizedAnswers[index];
+      return {
+        id: question.id,
+        prompt: question.prompt,
+        options: question.options,
+        type: question.type,
+        selectedIndex,
+        correctIndex,
+        isCorrect: selectedIndex === correctIndex,
+        explanation: question.explanation,
+      };
+    });
+    const correctCount = review.filter((item) => item.isCorrect).length;
+    const percentage = Math.round((correctCount / review.length) * 100);
+    return NextResponse.json({
+      score: correctCount,
+      total: review.length,
+      percentage,
+      review,
+    });
+  }
+
+  if (body.action !== "generate") {
+    return NextResponse.json({ error: "Unsupported action." }, { status: 400 });
+  }
+
+  const classLevel = body.classLevel;
+  const subject = body.subject;
+  const chapter = typeof body.chapter === "string" ? body.chapter.trim() : "";
+  const difficulty = body.difficulty;
+  const questionCount = body.questionCount;
+  const questionType = body.questionType;
+
+  if (
+    typeof classLevel !== "number" ||
+    !classes.includes(classLevel) ||
+    typeof subject !== "string" ||
+    !subjects.includes(subject) ||
+    chapter.length < 2 ||
+    chapter.length > 120 ||
+    typeof difficulty !== "string" ||
+    !difficulties.includes(difficulty) ||
+    typeof questionCount !== "number" ||
+    !questionCounts.includes(questionCount) ||
+    typeof questionType !== "string" ||
+    !questionTypes.includes(questionType)
+  ) {
+    return NextResponse.json(
+      { error: "One or more quiz settings are invalid." },
+      { status: 400 },
+    );
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "The AI quiz service is not configured." },
+      { status: 503 },
+    );
+  }
+
+  const prompt = `Create exactly ${questionCount} original, accurate educational quiz questions.
+Audience: Class ${classLevel}.
+Subject: ${subject}.
+Chapter/topic: ${chapter}.
+Difficulty: ${difficulty}.
+Question format: ${questionType}.
+
+For Mathematics (and for any question containing formulas), use readable plain text/Unicode.
+Prefer symbols such as √, π, ×, ÷, ≤, ≥, fractions like 3/4, and superscripts such as x².
+Do not use LaTeX commands such as \\sqrt, \\frac, \\pi or dollar delimiters.
+Do not output escaped notation or raw JSON backslashes. Write expressions clearly for a beginner.
+
+For "mcq", use exactly 4 options and type "mcq".
+For "true-false", use exactly options ["True","False"] and type "true-false".
+For "mixed", choose mcq or true-false for each question appropriately.
+Return only valid JSON with this shape:
+{"questions":[{"prompt":"...","options":["..."],"correctAnswerIndex":0,"explanation":"...","type":"mcq"}]}
+Correct answer indices are zero-based. Explanations must be concise and educational. Do not include markdown, code fences, or text outside JSON.`;
+
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const configuredModel =
+      process.env.GEMINI_MODEL || "gemini-flash-lite-latest";
+    const models = [
+      configuredModel,
+      "gemini-flash-lite-latest",
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-3-flash-preview",
+    ].filter((model, index, all) => all.indexOf(model) === index);
+    let response:
+      | Awaited<ReturnType<typeof ai.models.generateContent>>
+      | undefined;
+    let lastError: unknown;
+
+    for (const model of models) {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          response = await ai.models.generateContent({
+            model,
+            contents: prompt,
+            config: {
+              temperature: 0.2,
+              responseMimeType: "application/json",
+            },
+          });
+          break;
+        } catch (error) {
+          lastError = error;
+          const status = isRecord(error)
+            ? typeof error.status === "number"
+              ? error.status
+              : typeof error.code === "number"
+                ? error.code
+                : undefined
+            : undefined;
+          if (status === 503 || status === 429) {
+            await new Promise((resolve) =>
+              setTimeout(resolve, attempt === 0 ? 700 : 1400),
+            );
+            continue;
+          }
+          break;
+        }
+      }
+      if (response) break;
+    }
+
+    if (!response) {
+      const status = isRecord(lastError)
+        ? typeof lastError.status === "number"
+          ? lastError.status
+          : typeof lastError.code === "number"
+            ? lastError.code
+            : undefined
+        : undefined;
+      return NextResponse.json(
+        {
+          error:
+            status === 503
+              ? "The AI provider is temporarily overloaded across available models. Please try again shortly."
+              : "The quiz service could not reach Gemini. Please try again.",
+        },
+        { status: status === 503 ? 503 : 502 },
+      );
+    }
+    const questions = validateGeneratedQuestions(
+      parseJsonModelText(response.text || ""),
+      questionCount,
+    );
+    if (!questions) {
+      throw new Error("Invalid structured quiz response");
+    }
+
+    const normalizedQuestions = questions.map((question) => ({
+      ...question,
+      prompt: normalizeMathText(question.prompt),
+      options: question.options.map(normalizeMathText),
+      explanation: normalizeMathText(question.explanation),
+    }));
+    const publicQuestions = normalizedQuestions.map((question) => ({
+      id: question.id,
+      prompt: question.prompt,
+      options: question.options,
+      explanation: question.explanation,
+      type: question.type,
+    }));
+    const encryptedKey = encryptAnswerKey({
+      userId: supabaseUser.id,
+      answers: normalizedQuestions.map((question) => question.correctAnswerIndex),
+      review: normalizedQuestions,
+    });
+    const next = NextResponse.json({ questions: publicQuestions });
+    next.cookies.set("studymate_quiz_key", encryptedKey, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 2,
+    });
+    return next;
+  } catch (error) {
+    console.error("Quiz generation failed", error);
+    return NextResponse.json(
+      {
+        error:
+          "The quiz could not be generated safely. Please try again or adjust the chapter/topic.",
+      },
+      { status: 502 },
+    );
+  }
+}
