@@ -46,6 +46,58 @@ export async function searchStudyMaterials(
       category: getSearchFailureCategory(error.code, error.message),
     });
 
+    let query = supabase
+      .from("study_materials")
+      .select(
+        "id,title,description,class_level,subject,chapter_name,file_name,file_size,created_at",
+        { count: "exact" },
+      )
+      .eq("is_published", true);
+
+    if (filters.classLevel !== null) {
+      query = query.eq("class_level", filters.classLevel);
+    }
+    if (filters.subject) {
+      query = query.eq("subject", filters.subject);
+    }
+    const search = filters.search.trim();
+    if (search) {
+      query = query.or(
+        `title.ilike.%${search}%,subject.ilike.%${search}%,chapter_name.ilike.%${search}%,description.ilike.%${search}%`,
+      );
+    }
+
+    const from = (filters.page - 1) * STUDY_MATERIAL_PAGE_SIZE;
+    const to = from + STUDY_MATERIAL_PAGE_SIZE - 1;
+    const fallback = await query
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, to);
+
+    if (!fallback.error) {
+      return {
+        error: null,
+        items: (fallback.data ?? []).map((material) => ({
+          id: material.id,
+          title: material.title,
+          description: material.description,
+          classLevel: material.class_level,
+          subject: material.subject,
+          chapterName: material.chapter_name,
+          fileName: material.file_name,
+          fileSize: Number(material.file_size),
+          createdAt: material.created_at,
+        })),
+        page: filters.page,
+        pageSize: STUDY_MATERIAL_PAGE_SIZE,
+        totalCount: fallback.count ?? 0,
+      };
+    }
+
+    console.error("[study-materials] Direct table fallback failed", {
+      code: fallback.error.code,
+      message: fallback.error.message,
+    });
     return {
       error: "Study materials could not be loaded. Please try again.",
       items: [],
