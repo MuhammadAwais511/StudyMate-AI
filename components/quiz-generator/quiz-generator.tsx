@@ -55,7 +55,7 @@ interface PublicQuestion {
   id: string;
   prompt: string;
   options: string[];
-  explanation: string;
+  explanation?: string;
   type: "mcq" | "true-false";
 }
 
@@ -89,6 +89,7 @@ export function QuizGenerator({ userId }: { userId: string }) {
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const submitRef = useRef(false);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (!timerEnabled || questions.length === 0 || result) return;
@@ -143,7 +144,10 @@ export function QuizGenerator({ userId }: { userId: string }) {
           ...question,
           prompt: normalizeMathText(question.prompt),
           options: question.options.map(normalizeMathText),
-          explanation: normalizeMathText(question.explanation),
+          explanation:
+            typeof question.explanation === "string"
+              ? normalizeMathText(question.explanation)
+              : "",
         })),
       );
       setAnswers(Array.from({ length: data.questions.length }, () => null));
@@ -162,7 +166,8 @@ export function QuizGenerator({ userId }: { userId: string }) {
   }
 
   const submitQuiz = useCallback(async () => {
-    if (submitRef.current && isSubmitting) return;
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     submitRef.current = true;
     setIsSubmitting(true);
     setError("");
@@ -209,9 +214,10 @@ export function QuizGenerator({ userId }: { userId: string }) {
         caught instanceof Error ? caught.message : "Quiz submission failed.",
       );
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
-  }, [answers, isSubmitting, userId]);
+  }, [answers, userId]);
 
   useEffect(() => {
     if (

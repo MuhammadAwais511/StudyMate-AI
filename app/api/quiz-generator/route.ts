@@ -140,7 +140,8 @@ function validateGeneratedQuestions(value: unknown, expectedCount: number) {
     if (
       type === "mcq" &&
       (options.length !== 4 ||
-        !options.every((option) => typeof option === "string" && option.trim()))
+        !options.every((option) => typeof option === "string" && option.trim()) ||
+        new Set(options.map((option) => String(option).trim().toLowerCase())).size !== 4)
     ) {
       return null;
     }
@@ -163,7 +164,10 @@ function validateGeneratedQuestions(value: unknown, expectedCount: number) {
     questions.push({
       id: `q-${index + 1}`,
       prompt,
-      options: options.map((option) => String(option).trim()),
+      options:
+        type === "true-false"
+          ? ["True", "False"]
+          : options.map((option) => String(option).trim()),
       correctAnswerIndex,
       explanation,
       type,
@@ -190,12 +194,17 @@ export async function POST(request: Request) {
     const storedAnswers = key && Array.isArray(key.answers)
       ? (key.answers as unknown[])
       : null;
+    const storedReview = key && Array.isArray(key.review)
+      ? (key.review as unknown[])
+      : null;
     if (
       !Array.isArray(answers) ||
       !key ||
       key.userId !== supabaseUser.id ||
       !storedAnswers ||
+      !storedReview ||
       answers.length !== storedAnswers.length ||
+      storedReview.length !== storedAnswers.length ||
       !storedAnswers.every(
         (answer) =>
           typeof answer === "number" &&
@@ -209,26 +218,50 @@ export async function POST(request: Request) {
       );
     }
 
-    const normalizedAnswers = answers.map((answer) =>
-      typeof answer === "number" && Number.isInteger(answer) && answer >= 0
-        ? answer
-        : null,
-    );
-    const review = (key.review as unknown[]).map((raw, index) => {
-      const question = raw as Record<string, unknown>;
-      const correctIndex = storedAnswers[index] as number;
-      const selectedIndex = normalizedAnswers[index];
-      return {
-        id: question.id,
-        prompt: question.prompt,
-        options: question.options,
-        type: question.type,
+    const review: Array<Record<string, unknown>> = [];
+    for (const [index, raw] of storedReview.entries()) {
+      if (!isRecord(raw) || !Array.isArray(raw.options)) {
+        return NextResponse.json(
+          { error: "This quiz session is invalid or has expired." },
+          { status: 400 },
+        );
+      }
+      const correctIndex = storedAnswers[index];
+      const selectedIndex = answers[index];
+      if (
+        typeof correctIndex !== "number" ||
+        !Number.isInteger(correctIndex) ||
+        correctIndex < 0 ||
+        correctIndex >= raw.options.length ||
+        (typeof selectedIndex !== "number" &&
+          selectedIndex !== null) ||
+        (typeof selectedIndex === "number" &&
+          (!Number.isInteger(selectedIndex) ||
+            selectedIndex < 0 ||
+            selectedIndex >= raw.options.length))
+      ) {
+        return NextResponse.json(
+          { error: "This quiz session is invalid or has expired." },
+          { status: 400 },
+        );
+      }
+      review.push({
+        id: raw.id,
+        prompt: raw.prompt,
+        options: raw.options,
+        type: raw.type,
         selectedIndex,
         correctIndex,
         isCorrect: selectedIndex === correctIndex,
-        explanation: question.explanation,
-      };
-    });
+        explanation: raw.explanation,
+      });
+    }
+    if (review.length === 0) {
+      return NextResponse.json(
+        { error: "This quiz session is invalid or has expired." },
+        { status: 400 },
+      );
+    }
     const correctCount = review.filter((item) => item.isCorrect).length;
     const percentage = Math.round((correctCount / review.length) * 100);
     return NextResponse.json({
@@ -419,7 +452,6 @@ Correct answer indices are zero-based. Explanations must be concise and educatio
       id: question.id,
       prompt: question.prompt,
       options: question.options,
-      explanation: question.explanation,
       type: question.type,
     }));
     const encryptedKey = encryptAnswerKey({
