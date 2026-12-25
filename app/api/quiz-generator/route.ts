@@ -308,72 +308,109 @@ Correct answer indices are zero-based. Explanations must be concise and educatio
       "gemini-3.1-flash-lite",
       "gemini-3-flash-preview",
     ].filter((model, index, all) => all.indexOf(model) === index);
-    let response:
-      | Awaited<ReturnType<typeof ai.models.generateContent>>
-      | undefined;
     let lastError: unknown;
+    const batchSize = 5;
+    const batchCount = Math.ceil(questionCount / batchSize);
+    const questions: GeneratedQuestion[] = [];
 
-    for (const model of models) {
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        try {
-          response = await ai.models.generateContent({
-            model,
-            contents: prompt,
-            config: {
-              temperature: 0.2,
-              responseMimeType: "application/json",
-            },
-          });
-          break;
-        } catch (error) {
-          lastError = error;
-          const status = isRecord(error)
-            ? typeof error.status === "number"
-              ? error.status
-              : typeof error.code === "number"
-                ? error.code
-                : undefined
-            : undefined;
-          if (status === 503 || status === 429) {
-            await new Promise((resolve) =>
-              setTimeout(resolve, attempt === 0 ? 700 : 1400),
+    for (let batchIndex = 0; batchIndex < batchCount; batchIndex += 1) {
+      const currentBatchSize =
+        batchIndex === batchCount - 1
+          ? questionCount - batchIndex * batchSize
+          : batchSize;
+      const batchPrompt = prompt
+        .replace(
+          `Create exactly ${questionCount} original`,
+          `Create exactly ${currentBatchSize} original`,
+        )
+        .replace(
+          "Explanations must be concise and educational.",
+          "Explanations must be concise and educational. Do not repeat any question from earlier batches.",
+        );
+      let batchQuestions: GeneratedQuestion[] | null = null;
+
+      for (const model of models) {
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            const response = await ai.models.generateContent({
+              model,
+              contents: batchPrompt,
+              config: {
+                temperature: 0.2,
+                responseMimeType: "application/json",
+              },
+            });
+            const parsed = validateGeneratedQuestions(
+              parseJsonModelText(response.text || ""),
+              currentBatchSize,
             );
-            continue;
+            if (parsed) {
+              const existingPrompts = new Set(
+                questions.map((question) =>
+                  normalizeMathText(question.prompt).toLowerCase(),
+                ),
+              );
+              const hasDuplicate = parsed.some((question) =>
+                existingPrompts.has(
+                  normalizeMathText(question.prompt).toLowerCase(),
+                ),
+              );
+              if (!hasDuplicate) {
+                batchQuestions = parsed;
+                break;
+              }
+              lastError = new Error("Duplicate questions in AI response");
+            } else {
+              lastError = new Error("Invalid structured quiz response");
+            }
+          } catch (error) {
+            lastError = error;
+            const status = isRecord(error)
+              ? typeof error.status === "number"
+                ? error.status
+                : typeof error.code === "number"
+                  ? error.code
+                  : undefined
+              : undefined;
+            if (status === 503 || status === 429) {
+              await new Promise((resolve) =>
+                setTimeout(resolve, attempt === 0 ? 700 : 1400),
+              );
+              continue;
+            }
           }
-          break;
         }
+        if (batchQuestions) break;
       }
-      if (response) break;
+
+      if (!batchQuestions) {
+        const status = isRecord(lastError)
+          ? typeof lastError.status === "number"
+            ? lastError.status
+            : typeof lastError.code === "number"
+              ? lastError.code
+              : undefined
+          : undefined;
+        return NextResponse.json(
+          {
+            error:
+              status === 503
+                ? "The AI provider is temporarily overloaded across available models. Please try again shortly."
+                : "The quiz service could not generate the requested questions safely. Please try again.",
+          },
+          { status: status === 503 ? 503 : 502 },
+        );
+      }
+      questions.push(...batchQuestions);
     }
 
-    if (!response) {
-      const status = isRecord(lastError)
-        ? typeof lastError.status === "number"
-          ? lastError.status
-          : typeof lastError.code === "number"
-            ? lastError.code
-            : undefined
-        : undefined;
-      return NextResponse.json(
-        {
-          error:
-            status === 503
-              ? "The AI provider is temporarily overloaded across available models. Please try again shortly."
-              : "The quiz service could not reach Gemini. Please try again.",
-        },
-        { status: status === 503 ? 503 : 502 },
-      );
-    }
-    const questions = validateGeneratedQuestions(
-      parseJsonModelText(response.text || ""),
-      questionCount,
-    );
-    if (!questions) {
-      throw new Error("Invalid structured quiz response");
+    if (questions.length !== questionCount) {
+      throw new Error("Invalid quiz batch count");
     }
 
-    const normalizedQuestions = questions.map((question) => ({
+    const normalizedQuestions = questions.map((question, index) => ({
       ...question,
+      id: `q-${index + 1}`,
       prompt: normalizeMathText(question.prompt),
       options: question.options.map(normalizeMathText),
       explanation: normalizeMathText(question.explanation),
