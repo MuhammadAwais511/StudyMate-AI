@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  Calculator,
   Copy,
+  Lightbulb,
   Menu,
   MessageSquarePlus,
   PanelLeftClose,
@@ -39,11 +41,11 @@ interface Conversation {
 }
 
 const suggestions = [
-  "Define Physics.",
-  "Help me solve a mathematics problem.",
-  "Explain photosynthesis in simple words.",
-  "Create a study plan for my exams.",
-];
+  { title: "Quick definition", prompt: "Define Physics.", icon: Lightbulb },
+  { title: "Solve a problem", prompt: "Help me solve a mathematics problem.", icon: Calculator },
+  { title: "Explain simply", prompt: "Explain photosynthesis in simple words.", icon: Sparkles },
+  { title: "Plan my studies", prompt: "Create a study plan for my exams.", icon: PanelLeftOpen },
+] as const;
 
 function createId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
@@ -290,7 +292,7 @@ export function AiAssistant({ userId }: { userId: string }) {
   return (
     <section className="relative overflow-hidden rounded-2xl border border-white/8 bg-[#0b1020]/95 shadow-[0_24px_80px_rgba(0,0,0,.35)] sm:rounded-[1.75rem]">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(139,92,246,.12),transparent_38%),radial-gradient(circle_at_bottom_left,rgba(59,130,246,.08),transparent_35%)]" />
-      <div className="relative flex h-[calc(100dvh-9.5rem)] min-h-155 sm:h-[calc(100dvh-11.5rem)] lg:min-h-140">
+      <div className="relative flex h-[calc(100dvh-8.5rem)] min-h-155 sm:h-[calc(100dvh-10.5rem)] lg:min-h-140">
         {historyOpen ? (
           <button
             aria-label="Close chat history"
@@ -403,8 +405,8 @@ export function AiAssistant({ userId }: { userId: string }) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.07] px-3 sm:px-5">
-            <div className="flex items-center gap-2">
+          <header className="flex h-16 shrink-0 items-center justify-between border-b border-white/[0.07] bg-[#0b1020]/70 px-3 backdrop-blur-xl sm:px-5">
+            <div className="flex items-center gap-3">
               <button
                 aria-label="Open chat history"
                 className="grid size-9 place-items-center rounded-lg text-secondary hover:bg-white/6 hover:text-white lg:hidden"
@@ -413,11 +415,14 @@ export function AiAssistant({ userId }: { userId: string }) {
               >
                 <Menu className="size-5" />
               </button>
+              <div className="grid size-9 place-items-center rounded-xl bg-violet-500/15 text-violet-300 lg:hidden">
+                <Sparkles className="size-4" />
+              </div>
               <div>
                 <p className="text-sm font-semibold">StudyMate AI</p>
                 <p className="flex items-center gap-1.5 text-xs text-secondary">
                   <span className="size-1.5 rounded-full bg-emerald-400" />
-                  {isProcessing ? "Thinking…" : "Study companion"}
+                  {isProcessing ? "Thinking…" : "Ready to help"}
                 </p>
               </div>
             </div>
@@ -441,18 +446,24 @@ export function AiAssistant({ userId }: { userId: string }) {
               <h1 className="mt-5 text-center text-2xl font-semibold tracking-tight sm:text-3xl">
                 Your AI Study Companion
               </h1>
-              <p className="mt-2 text-center text-sm text-secondary sm:text-base">
-                Ask study and education questions.
+              <p className="mt-2 max-w-md text-center text-sm leading-6 text-secondary sm:text-base">
+                Ask a quick question or share a tricky problem. Answers adapt to the detail you need.
               </p>
               <div className="mt-8 grid w-full max-w-3xl gap-3 sm:grid-cols-2">
-                {suggestions.map((suggestion) => (
+                {suggestions.map(({ icon: Icon, prompt, title }) => (
                   <button
-                    className="rounded-2xl border border-white/9 bg-white/[0.035] px-4 py-4 text-left text-sm leading-5 text-secondary transition hover:-translate-y-0.5 hover:border-violet-400/30 hover:bg-violet-500/8 hover:text-white"
-                    key={suggestion}
-                    onClick={() => void sendPrompt(suggestion)}
+                    className="group flex items-center gap-3 rounded-2xl border border-white/9 bg-white/[0.035] px-4 py-4 text-left transition hover:-translate-y-0.5 hover:border-violet-400/30 hover:bg-violet-500/8"
+                    key={title}
+                    onClick={() => void sendPrompt(prompt)}
                     type="button"
                   >
-                    {suggestion}
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-500/12 text-violet-300 transition group-hover:bg-violet-500/20">
+                      <Icon className="size-5" />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-medium text-white">{title}</span>
+                      <span className="mt-1 block text-xs leading-5 text-secondary">{prompt}</span>
+                    </span>
                   </button>
                 ))}
               </div>
@@ -537,7 +548,7 @@ export function AiAssistant({ userId }: { userId: string }) {
 
           <div className="shrink-0 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-5">
             <div className="mx-auto max-w-3xl">
-              <div className="flex items-end gap-2 rounded-[1.35rem] border border-white/12 bg-[#151a2b]/95 p-2 shadow-[0_12px_35px_rgba(0,0,0,.28)] focus-within:border-violet-400/35">
+              <div className="flex items-end gap-2 rounded-[1.35rem] border border-white/12 bg-[#151a2b]/95 p-2 shadow-[0_12px_35px_rgba(0,0,0,.28)] focus-within:border-violet-400/50 focus-within:ring-2 focus-within:ring-violet-500/10">
                 <textarea
                   aria-label="Message StudyMate AI"
                   className="max-h-45 min-h-11 flex-1 resize-none bg-transparent px-3 py-3 text-sm leading-6 outline-none placeholder:text-secondary/70"
@@ -551,7 +562,7 @@ export function AiAssistant({ userId }: { userId: string }) {
                       void sendPrompt(input);
                     }
                   }}
-                  placeholder="Ask a study or education question..."
+                  placeholder="Ask a quick question or explain a tricky topic..."
                   ref={textareaRef}
                   rows={1}
                   value={input}
