@@ -8,8 +8,8 @@ import { getStudentProfile } from "@/utils/supabase/profile";
 import { requireAuthenticatedUser } from "@/utils/supabase/authenticated-user";
 
 export const metadata: Metadata = {
-  title: "AI Assistant | StudyMate AI",
-  description: "Ask StudyMate AI for explanations, problem help, and study plans.",
+  title: "AI Assistant | Marfani AI",
+  description: "Ask Marfani AI for explanations, problem help, and study plans.",
 };
 
 export default function AiAssistantPage() {

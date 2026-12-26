@@ -16,7 +16,7 @@ export function Brand({
 }: BrandProps) {
   return (
     <Link
-      aria-label="StudyMate AI home"
+      aria-label="Marfani AI home"
       className={cn(
         "inline-flex items-center gap-2.5 rounded-lg",
         compact &&
@@ -35,7 +35,7 @@ export function Brand({
             compact && "md:hidden lg:inline",
           )}
         >
-          StudyMate <span className="text-primary">AI</span>
+          Marfani <span className="text-primary">AI</span>
         </span>
       ) : null}
     </Link>

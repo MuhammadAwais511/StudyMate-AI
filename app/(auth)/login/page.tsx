@@ -6,8 +6,8 @@ import { LoginForm } from "@/components/auth/login-form";
 import { Loading } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Log in | StudyMate AI",
-  description: "Log in to your StudyMate AI learning space.",
+  title: "Log in | Marfani AI",
+  description: "Log in to your Marfani AI learning space.",
 };
 
 export default function LoginPage({

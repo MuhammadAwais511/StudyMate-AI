@@ -11,14 +11,14 @@ export function BenefitsSection() {
       <div className="mx-auto max-w-7xl px-page">
         <SectionHeading
           align="left"
-          description="StudyMate AI brings supportive tools and useful resources together, so you can spend more time learning with confidence."
-          eyebrow="About StudyMate AI"
+          description="Marfani AI brings supportive tools and useful resources together, so you can spend more time learning with confidence."
+          eyebrow="About Marfani AI"
           id="about-heading"
           title="Built around the way students learn"
         />
         <div className="mt-8 max-w-4xl space-y-4 text-sm leading-7 text-secondary sm:text-base">
           <p>
-            StudyMate AI is an AI-powered educational platform designed to make
+            Marfani AI is an AI-powered educational platform designed to make
             learning smarter, easier, and more accessible for students.
           </p>
           <p>

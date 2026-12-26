@@ -177,7 +177,7 @@ export function AiAssistant({ userId }: { userId: string }) {
       const data = (await response.json()) as { text?: string; error?: string };
 
       if (!response.ok) {
-        throw new Error(data.error || "StudyMate AI could not complete your request.");
+        throw new Error(data.error || "Marfani AI could not complete your request.");
       }
       if (!data.text?.trim()) {
         throw new Error("The AI returned an empty response. Please try again.");
@@ -319,7 +319,7 @@ export function AiAssistant({ userId }: { userId: string }) {
                 <Sparkles className="size-4" />
               </div>
               <div className={cn(desktopCollapsed && "md:hidden")}>
-                <p className="text-sm font-semibold">StudyMate AI</p>
+                <p className="text-sm font-semibold">Marfani AI</p>
                 <p className="text-[10px] uppercase tracking-[0.18em] text-secondary">Assistant</p>
               </div>
             </div>
@@ -419,7 +419,7 @@ export function AiAssistant({ userId }: { userId: string }) {
                 <Sparkles className="size-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold">StudyMate AI</p>
+                <p className="text-sm font-semibold">Marfani AI</p>
                 <p className="flex items-center gap-1.5 text-xs text-secondary">
                   <span className="size-1.5 rounded-full bg-emerald-400" />
                   {isProcessing ? "Thinking…" : "Ready to help"}
@@ -550,7 +550,7 @@ export function AiAssistant({ userId }: { userId: string }) {
             <div className="mx-auto max-w-3xl">
               <div className="flex items-end gap-2 rounded-[1.35rem] border border-white/12 bg-[#151a2b]/95 p-2 shadow-[0_12px_35px_rgba(0,0,0,.28)] focus-within:border-violet-400/50 focus-within:ring-2 focus-within:ring-violet-500/10">
                 <textarea
-                  aria-label="Message StudyMate AI"
+                  aria-label="Message Marfani AI"
                   className="max-h-45 min-h-11 flex-1 resize-none bg-transparent px-3 py-3 text-sm leading-6 outline-none placeholder:text-secondary/70"
                   onChange={(event) => {
                     setInput(event.target.value);
@@ -589,7 +589,7 @@ export function AiAssistant({ userId }: { userId: string }) {
                 )}
               </div>
               <p className="mt-2 text-center text-[11px] leading-4 text-secondary/70">
-                StudyMate AI can make mistakes. Verify important information.
+                Marfani AI can make mistakes. Verify important information.
               </p>
             </div>
           </div>
@@ -605,7 +605,7 @@ function TypingIndicator() {
       <div className="grid size-8 place-items-center rounded-xl bg-violet-500/15 text-violet-300">
         <Sparkles className="size-4" />
       </div>
-      <div aria-label="StudyMate AI is responding" className="flex gap-1 rounded-2xl bg-white/5 px-4 py-3">
+      <div aria-label="Marfani AI is responding" className="flex gap-1 rounded-2xl bg-white/5 px-4 py-3">
         {[0, 1, 2].map((dot) => (
           <span
             className="size-1.5 animate-pulse rounded-full bg-secondary"

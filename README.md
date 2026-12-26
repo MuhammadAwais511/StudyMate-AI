@@ -1,8 +1,8 @@
-# StudyMate AI 🎓
+# Marfani AI 🎓
 
 **Your Smarter Way to Learn.**
 
-StudyMate AI is an AI-powered student learning platform designed to make studying more organized, interactive, and productive. It combines modern web technologies with AI-powered tools to help students manage their study materials, prepare for exams, generate quizzes, and organize their academic schedules.
+Marfani AI is an AI-powered student learning platform designed to make studying more organized, interactive, and productive. It combines modern web technologies with AI-powered tools to help students manage their study materials, prepare for exams, generate quizzes, and organize their academic schedules.
 
 ---
 
@@ -104,7 +104,7 @@ studymate-ai/
 
 ## 🚀 Getting Started
 
-Follow these instructions to run StudyMate AI locally.
+Follow these instructions to run Marfani AI locally.
 
 ### 1. Clone the Repository
 
@@ -176,7 +176,7 @@ Keep all secret credentials in environment variables and never expose server-sid
 
 ## 🔒 Security
 
-StudyMate AI uses security practices including:
+Marfani AI uses security practices including:
 
 - Supabase authentication.
 - Row Level Security (RLS).
@@ -192,7 +192,7 @@ Security policies should be configured and verified before production deployment
 
 ## 📦 Deployment
 
-StudyMate AI can be deployed using platforms that support Next.js applications, such as Vercel.
+Marfani AI can be deployed using platforms that support Next.js applications, such as Vercel.
 
 General deployment process:
 
@@ -208,7 +208,7 @@ General deployment process:
 
 ## 🎯 Project Goals
 
-StudyMate AI aims to provide students with a centralized learning platform where they can:
+Marfani AI aims to provide students with a centralized learning platform where they can:
 
 - Learn with AI assistance.
 - Access educational resources.
@@ -222,7 +222,7 @@ StudyMate AI aims to provide students with a centralized learning platform where
 ## 👨‍💻 Creator & Developer
 **Awais Ali Marfani**
 
-Creator and Full-Stack Developer of StudyMate AI.
+Creator and Full-Stack Developer of Marfani AI.
 
 Built with a passion for modern web development and AI-powered educational technology.
 
@@ -246,4 +246,4 @@ No license has been specified yet. All rights are reserved unless a license is a
 
 ---
 
-**StudyMate AI — Learn Smarter. Study Better. Achieve More.** 🚀
+**Marfani AI — Learn Smarter. Study Better. Achieve More.** 🚀

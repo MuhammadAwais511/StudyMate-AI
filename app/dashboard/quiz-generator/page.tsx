@@ -8,7 +8,7 @@ import { requireAuthenticatedUser } from "@/utils/supabase/authenticated-user";
 import { getStudentProfile } from "@/utils/supabase/profile";
 
 export const metadata: Metadata = {
-  title: "AI Quiz Generator | StudyMate AI",
+  title: "AI Quiz Generator | Marfani AI",
   description: "Create personalized AI quizzes and test your knowledge.",
 };
 

@@ -229,7 +229,7 @@ export function LoginForm({
       </Button>
 
       <p className="text-center text-sm text-secondary">
-        New to StudyMate AI?{" "}
+        New to Marfani AI?{" "}
         <Link
           className="font-medium text-primary transition-colors hover:text-violet-300"
           href="/signup"
