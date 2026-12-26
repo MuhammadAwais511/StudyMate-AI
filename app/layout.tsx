@@ -17,6 +17,9 @@ export const metadata: Metadata = {
   title: "StudyMate AI",
   description:
     "Your personal AI-powered learning companion for study materials and exam preparation.",
+  verification: {
+    google: "wv_KcW_9amdQHJZLkvr_Cbkg2gg3JLhMadk88Hv9PRs",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
