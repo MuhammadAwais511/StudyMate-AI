@@ -197,7 +197,7 @@ export function PastPapersLibrary({
   return (
     <div className="space-y-5">
       {saveToast ? (
-        <div className="fixed right-5 top-20 z-90 rounded-xl border border-emerald-400/30 bg-[#17372e] px-4 py-3 text-sm text-emerald-100 shadow-2xl">
+        <div className="fixed left-3 right-3 top-20 z-90 rounded-xl border border-emerald-400/30 bg-[#17372e] px-4 py-3 text-sm text-emerald-100 shadow-2xl sm:left-auto sm:right-5">
           {saveToast}
         </div>
       ) : null}

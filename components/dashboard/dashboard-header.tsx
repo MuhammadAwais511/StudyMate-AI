@@ -14,16 +14,18 @@ interface DashboardHeaderProps {
   isMobileSidebarOpen: boolean;
   onMenuClick: () => void;
   profile: StudentProfile;
+  hideDesktopActions?: boolean;
 }
 
 export function DashboardHeader({
   isMobileSidebarOpen,
   onMenuClick,
   profile,
+  hideDesktopActions = false,
 }: DashboardHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-page py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-3 py-3 sm:px-page sm:py-4">
         <div className="flex min-w-0 items-center gap-3">
           <Button
             id="dashboard-menu-toggle"
@@ -34,7 +36,7 @@ export function DashboardHeader({
                 ? "Close dashboard navigation"
                 : "Open dashboard navigation"
             }
-            className="md:hidden"
+            className={hideDesktopActions ? "grid md:grid" : "grid md:hidden"}
             onClick={onMenuClick}
             size="icon"
             variant="outline"
@@ -43,13 +45,13 @@ export function DashboardHeader({
           </Button>
           <div className="min-w-0">
             <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Dashboard
+              {hideDesktopActions ? "AI Assistant" : "Dashboard"}
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 sm:justify-end">
-          <div className="relative w-full sm:w-56 lg:w-72">
+        <div className="flex items-center justify-end gap-2 sm:gap-3">
+          <div className="relative hidden w-56 lg:block lg:w-72">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-secondary"
@@ -64,7 +66,7 @@ export function DashboardHeader({
             />
           </div>
 
-          <details className="group relative">
+          <details className="group relative hidden sm:block">
             <summary
               aria-label="Notifications (coming soon)"
               className="flex size-10 cursor-pointer list-none items-center justify-center rounded-lg border border-border bg-card text-secondary transition-colors hover:bg-card-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 [&::-webkit-details-marker]:hidden"
@@ -89,7 +91,7 @@ export function DashboardHeader({
               className="flex cursor-pointer list-none items-center gap-2 rounded-lg p-1 text-left transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 [&::-webkit-details-marker]:hidden"
               title="Open student profile"
             >
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-gradient-to-br from-primary/30 to-accent/20 text-xs font-semibold text-foreground">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-linear-to-br from-primary/30 to-accent/20 text-xs font-semibold text-foreground">
                 {profile.initials}
               </span>
               <span className="hidden min-w-0 sm:block">

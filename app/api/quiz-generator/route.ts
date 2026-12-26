@@ -29,6 +29,19 @@ interface GeneratedQuestion {
   type: "mcq" | "true-false";
 }
 
+interface QuizSessionFallback {
+  userId: string;
+  answers: unknown[];
+  review: unknown[];
+  expiresAt: number;
+}
+
+const quizSessionFallbackStore = (
+  globalThis as typeof globalThis & {
+    __studymateQuizSessions?: Map<string, QuizSessionFallback>;
+  }
+).__studymateQuizSessions ??= new Map<string, QuizSessionFallback>();
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -166,14 +179,32 @@ export async function POST(request: Request) {
       .eq("id", sessionId)
       .eq("user_id", supabaseUser.id)
       .maybeSingle();
+    const fallbackSession = quizSessionFallbackStore.get(sessionId);
+    const usableFallback =
+      fallbackSession &&
+      fallbackSession.userId === supabaseUser.id &&
+      fallbackSession.expiresAt > Date.now()
+        ? fallbackSession
+        : null;
     const storedAnswers =
-      session && Array.isArray(session.answers) ? session.answers : null;
+      session && Array.isArray(session.answers)
+        ? session.answers
+        : usableFallback
+          ? usableFallback.answers
+          : null;
     const storedReview =
-      session && Array.isArray(session.review) ? session.review : null;
+      session && Array.isArray(session.review)
+        ? session.review
+        : usableFallback
+          ? usableFallback.review
+          : null;
+    const storedExpiresAt =
+      session && typeof session.expires_at === "string"
+        ? new Date(session.expires_at).getTime()
+        : usableFallback?.expiresAt ?? 0;
     if (
-      sessionError ||
-      !session ||
-      new Date(session.expires_at).getTime() <= Date.now() ||
+      (!session && !usableFallback) ||
+      storedExpiresAt <= Date.now() ||
       !Array.isArray(answers) ||
       !storedAnswers ||
       !storedReview ||
@@ -236,11 +267,15 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    await supabase
-      .from("quiz_sessions")
-      .delete()
-      .eq("id", sessionId)
-      .eq("user_id", supabaseUser.id);
+    if (!sessionError && session) {
+      await supabase
+        .from("quiz_sessions")
+        .delete()
+        .eq("id", sessionId)
+        .eq("user_id", supabaseUser.id);
+    } else {
+      quizSessionFallbackStore.delete(sessionId);
+    }
     const correctCount = review.filter((item) => item.isCorrect).length;
     const percentage = Math.round((correctCount / review.length) * 100);
     return NextResponse.json({
@@ -449,10 +484,14 @@ Correct answer indices are zero-based. Explanations must be concise and educatio
       });
     if (sessionError) {
       console.error("Quiz session creation failed", sessionError);
-      return NextResponse.json(
-        { error: "The quiz session could not be created. Please try again." },
-        { status: 502 },
-      );
+      quizSessionFallbackStore.set(sessionId, {
+        userId: supabaseUser.id,
+        answers: normalizedQuestions.map(
+          (question) => question.correctAnswerIndex,
+        ),
+        review: normalizedQuestions,
+        expiresAt: Date.now() + 60 * 60 * 2 * 1000,
+      });
     }
     const next = NextResponse.json({ questions: publicQuestions });
     const forwardedProto = request.headers

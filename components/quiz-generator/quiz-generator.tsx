@@ -315,7 +315,7 @@ export function QuizGenerator({ userId }: { userId: string }) {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">
                 Questions
               </p>
-              <div className="mt-3 grid grid-cols-8 gap-2 lg:grid-cols-4">
+              <div className="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-8 lg:grid-cols-4">
                 {questions.map((item, index) => (
                   <button
                     aria-label={`Go to question ${index + 1}${answers[index] !== null ? ", answered" : ""}`}

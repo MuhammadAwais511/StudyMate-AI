@@ -228,7 +228,7 @@ export function SiteHeader() {
 
           <div
             className={cn(
-              "absolute left-0 right-0 top-full mt-2 rounded-xl border border-border bg-background-secondary p-3 shadow-floating lg:hidden",
+              "absolute left-0 right-0 top-full mt-2 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-xl border border-border bg-background-secondary p-3 shadow-floating lg:hidden",
               isMenuOpen ? "block" : "hidden",
             )}
             id="mobile-navigation"

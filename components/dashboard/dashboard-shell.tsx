@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
@@ -21,6 +22,8 @@ export function DashboardShell({ children, profile }: DashboardShellProps) {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isDesktopSidebarCollapsed, setIsDesktopSidebarCollapsed] =
     useState(false);
+  const pathname = usePathname();
+  const isAiAssistantRoute = pathname === "/dashboard/ai-assistant";
 
   useEffect(() => {
     if (!isMobileSidebarOpen) {
@@ -90,28 +93,45 @@ export function DashboardShell({ children, profile }: DashboardShellProps) {
       <DashboardSidebar
         isMobileOpen={isMobileSidebarOpen}
         onClose={() => setIsMobileSidebarOpen(false)}
-        isDesktopCollapsed={isDesktopSidebarCollapsed}
-        onDesktopToggle={() =>
-          setIsDesktopSidebarCollapsed((collapsed) => !collapsed)
+        isDesktopCollapsed={
+          isAiAssistantRoute ? true : isDesktopSidebarCollapsed
         }
+        onDesktopToggle={() => {
+          if (!isAiAssistantRoute) {
+            setIsDesktopSidebarCollapsed((collapsed) => !collapsed);
+          }
+        }}
       />
       <div
         className={cn(
-          "min-h-screen min-w-0 transition-[padding] duration-300 md:pl-20",
-          isDesktopSidebarCollapsed ? "lg:pl-20" : "lg:pl-64",
+          "min-h-screen min-w-0 transition-[padding] duration-300",
+          "md:pl-20",
+          !isAiAssistantRoute &&
+            (isDesktopSidebarCollapsed ? "lg:pl-20" : "lg:pl-64"),
+          isAiAssistantRoute && "lg:pl-20",
         )}
       >
         <DashboardHeader
           isMobileSidebarOpen={isMobileSidebarOpen}
           onMenuClick={() => setIsMobileSidebarOpen((isOpen) => !isOpen)}
           profile={profile}
+          hideDesktopActions={isAiAssistantRoute}
         />
-        <main className="mx-auto w-full max-w-[1600px] px-page py-6 sm:py-8 lg:py-10">
+        <main
+          className={cn(
+            "mx-auto w-full",
+            isAiAssistantRoute
+              ? "max-w-none p-0"
+              : "max-w-[1600px] px-3 py-4 sm:px-page sm:py-8 lg:py-10",
+          )}
+        >
           {children}
         </main>
-        <footer className="px-page pb-5 text-center text-[11px] text-secondary/70">
-          Developed by Awais Ali Marfani
-        </footer>
+        {!isAiAssistantRoute ? (
+          <footer className="px-page pb-5 text-center text-[11px] text-secondary/70">
+            Developed by Awais Ali Marfani
+          </footer>
+        ) : null}
       </div>
     </div>
   );

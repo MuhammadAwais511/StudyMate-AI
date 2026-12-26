@@ -80,7 +80,7 @@ export function DashboardSidebar({
         id="dashboard-sidebar"
         aria-label="Student dashboard navigation"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-border bg-background-secondary px-4 py-5 transition-[width,transform] duration-300 md:w-20 md:px-3 lg:px-3",
+          "fixed inset-y-0 left-0 z-50 flex w-[min(19rem,calc(100vw-3rem))] flex-col border-r border-border bg-background-secondary px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] shadow-floating transition-[width,transform] duration-300 md:w-20 md:px-3 md:shadow-none lg:px-3",
           isDesktopCollapsed ? "lg:w-20" : "lg:w-64",
           isMobileOpen
             ? "translate-x-0"

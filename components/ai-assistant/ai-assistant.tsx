@@ -290,42 +290,42 @@ export function AiAssistant({ userId }: { userId: string }) {
   }
 
   return (
-    <section className="relative overflow-hidden rounded-2xl border border-white/8 bg-[#0b1020]/95 shadow-[0_24px_80px_rgba(0,0,0,.35)] sm:rounded-[1.75rem]">
+    <section className="relative min-h-0 overflow-hidden rounded-none border-0 bg-[#0b1020]/95 shadow-none md:rounded-[1.75rem] md:border md:border-white/8 md:shadow-[0_24px_80px_rgba(0,0,0,.35)]">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(139,92,246,.12),transparent_38%),radial-gradient(circle_at_bottom_left,rgba(59,130,246,.08),transparent_35%)]" />
-      <div className="relative flex h-[calc(100dvh-8.5rem)] min-h-155 sm:h-[calc(100dvh-10.5rem)] lg:min-h-140">
+      <div className="relative flex h-[calc(100dvh-4rem)] min-h-112">
         {historyOpen ? (
           <button
             aria-label="Close chat history"
-            className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm md:hidden"
             onClick={() => setHistoryOpen(false)}
             type="button"
           />
         ) : null}
         <aside
           className={cn(
-            "absolute inset-y-0 left-0 z-40 flex w-70 flex-col border-r border-white/8 bg-[#090d19]/98 p-3 transition-[width,transform] duration-300 lg:relative lg:z-10 lg:translate-x-0",
-            desktopCollapsed ? "lg:w-19" : "lg:w-70",
+            "absolute inset-y-0 left-0 z-40 flex w-[min(18rem,calc(100vw-3.5rem))] flex-col border-r border-white/8 bg-[#090d19]/98 p-3 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-[max(.75rem,env(safe-area-inset-top))] shadow-floating transition-[width,transform] duration-300 md:relative md:z-10 md:translate-x-0 md:shadow-none",
+            desktopCollapsed ? "md:w-19" : "md:w-70",
             historyOpen ? "translate-x-0" : "-translate-x-full",
           )}
         >
           <div
             className={cn(
               "flex items-center justify-between px-2 pb-3",
-              desktopCollapsed && "lg:flex-col lg:gap-2",
+              desktopCollapsed && "md:flex-col md:gap-2",
             )}
           >
             <div className="flex items-center gap-2">
               <div className="grid size-8 place-items-center rounded-xl bg-linear-to-br from-violet-500 to-blue-500">
                 <Sparkles className="size-4" />
               </div>
-              <div className={cn(desktopCollapsed && "lg:hidden")}>
+              <div className={cn(desktopCollapsed && "md:hidden")}>
                 <p className="text-sm font-semibold">StudyMate AI</p>
                 <p className="text-[10px] uppercase tracking-[0.18em] text-secondary">Assistant</p>
               </div>
             </div>
             <button
               aria-label="Close chat history"
-              className="grid size-9 place-items-center rounded-lg text-secondary hover:bg-white/6 hover:text-white lg:hidden"
+              className="grid size-9 place-items-center rounded-lg text-secondary hover:bg-white/6 hover:text-white md:hidden"
               onClick={() => setHistoryOpen(false)}
               type="button"
             >
@@ -333,7 +333,7 @@ export function AiAssistant({ userId }: { userId: string }) {
             </button>
             <button
               aria-label={desktopCollapsed ? "Expand chat history" : "Collapse chat history"}
-              className="hidden size-9 place-items-center rounded-lg text-secondary hover:bg-white/6 hover:text-white lg:grid"
+              className="hidden size-9 place-items-center rounded-lg text-secondary hover:bg-white/6 hover:text-white md:grid"
               onClick={() => setDesktopCollapsed((collapsed) => !collapsed)}
               type="button"
             >
@@ -370,7 +370,7 @@ export function AiAssistant({ userId }: { userId: string }) {
                 <button
                   className={cn(
                     "min-w-0 flex-1 px-3 py-2.5 text-left text-sm text-secondary",
-                    desktopCollapsed && "lg:px-1",
+                    desktopCollapsed && "md:px-1",
                   )}
                   onClick={() => openConversation(conversation.id)}
                   title={conversation.title}
@@ -409,13 +409,13 @@ export function AiAssistant({ userId }: { userId: string }) {
             <div className="flex items-center gap-3">
               <button
                 aria-label="Open chat history"
-                className="grid size-9 place-items-center rounded-lg text-secondary hover:bg-white/6 hover:text-white lg:hidden"
+                className="grid size-9 place-items-center rounded-lg text-secondary hover:bg-white/6 hover:text-white md:hidden"
                 onClick={() => setHistoryOpen(true)}
                 type="button"
               >
                 <Menu className="size-5" />
               </button>
-              <div className="grid size-9 place-items-center rounded-xl bg-violet-500/15 text-violet-300 lg:hidden">
+              <div className="grid size-9 place-items-center rounded-xl bg-violet-500/15 text-violet-300 md:hidden">
                 <Sparkles className="size-4" />
               </div>
               <div>
@@ -439,20 +439,20 @@ export function AiAssistant({ userId }: { userId: string }) {
           </header>
 
           {!activeConversation?.messages.length ? (
-            <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-5 pt-8">
+            <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-3 pb-4 pt-5 sm:px-4 sm:pb-5 sm:pt-8">
               <div className="grid size-14 place-items-center rounded-2xl bg-linear-to-br from-violet-500 to-blue-500 shadow-[0_16px_50px_rgba(139,92,246,.28)]">
                 <Sparkles className="size-7" />
               </div>
-              <h1 className="mt-5 text-center text-2xl font-semibold tracking-tight sm:text-3xl">
+              <h1 className="mt-4 text-center text-xl font-semibold tracking-tight sm:mt-5 sm:text-3xl">
                 Your AI Study Companion
               </h1>
               <p className="mt-2 max-w-md text-center text-sm leading-6 text-secondary sm:text-base">
                 Ask a quick question or share a tricky problem. Answers adapt to the detail you need.
               </p>
-              <div className="mt-8 grid w-full max-w-3xl gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid w-full max-w-3xl gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-3">
                 {suggestions.map(({ icon: Icon, prompt, title }) => (
                   <button
-                    className="group flex items-center gap-3 rounded-2xl border border-white/9 bg-white/[0.035] px-4 py-4 text-left transition hover:-translate-y-0.5 hover:border-violet-400/30 hover:bg-violet-500/8"
+                    className="group flex min-h-16 items-center gap-3 rounded-2xl border border-white/9 bg-white/[0.035] px-3 py-3 text-left transition hover:-translate-y-0.5 hover:border-violet-400/30 hover:bg-violet-500/8 sm:px-4 sm:py-4"
                     key={title}
                     onClick={() => void sendPrompt(prompt)}
                     type="button"
@@ -469,7 +469,7 @@ export function AiAssistant({ userId }: { userId: string }) {
               </div>
             </div>
           ) : (
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5 sm:px-6 sm:py-6">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4 sm:px-6 sm:py-6">
               <div className="mx-auto max-w-3xl space-y-7">
                 {activeConversation.messages.map((message) => (
                   <div
@@ -488,7 +488,7 @@ export function AiAssistant({ userId }: { userId: string }) {
                       className={cn(
                         "group min-w-0",
                         message.role === "user"
-                          ? "max-w-[82%] rounded-[1.25rem] rounded-br-md bg-violet-500 px-4 py-3 text-white"
+                          ?                           "max-w-[88%] rounded-[1.25rem] rounded-br-md bg-violet-500 px-3 py-2.5 text-white sm:max-w-[82%] sm:px-4 sm:py-3"
                           : "max-w-[calc(100%-44px)] flex-1",
                       )}
                     >
@@ -546,7 +546,7 @@ export function AiAssistant({ userId }: { userId: string }) {
             </div>
           ) : null}
 
-          <div className="shrink-0 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-5">
+          <div className="shrink-0 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-6 sm:pb-5">
             <div className="mx-auto max-w-3xl">
               <div className="flex items-end gap-2 rounded-[1.35rem] border border-white/12 bg-[#151a2b]/95 p-2 shadow-[0_12px_35px_rgba(0,0,0,.28)] focus-within:border-violet-400/50 focus-within:ring-2 focus-within:ring-violet-500/10">
                 <textarea

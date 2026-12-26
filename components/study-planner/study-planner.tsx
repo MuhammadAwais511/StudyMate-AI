@@ -326,7 +326,7 @@ export function StudyPlanner() {
 
   return (
     <div className="space-y-6">
-      {toast ? <div className="fixed right-5 top-20 z-90 rounded-xl border border-emerald-400/30 bg-[#17372e] px-4 py-3 text-sm text-emerald-100 shadow-2xl">{toast}</div> : null}
+      {toast ? <div className="fixed left-3 right-3 top-20 z-90 rounded-xl border border-emerald-400/30 bg-[#17372e] px-4 py-3 text-sm text-emerald-100 shadow-2xl sm:left-auto sm:right-5">{toast}</div> : null}
 
       <section className="overflow-hidden rounded-3xl border border-violet-400/15 bg-[radial-gradient(circle_at_top_right,rgba(139,92,246,.20),transparent_38%),linear-gradient(135deg,#151a32,#0d1224)] p-5 sm:p-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
