@@ -175,6 +175,7 @@ export function QuizGenerator({ userId }: { userId: string }) {
       const response = await fetch("/api/quiz-generator", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
         body: JSON.stringify({ action: "submit", answers }),
       });
       const data = (await response.json()) as Result & { error?: string };

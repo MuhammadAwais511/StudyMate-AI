@@ -1,8 +1,9 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
+import { randomUUID } from "crypto";
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 
 import { requireAuthenticatedUser } from "@/utils/supabase/authenticated-user";
+import { createSupabaseServerClient } from "@/utils/supabase/server";
 
 const classes = [9, 10, 11, 12];
 const subjects = [
@@ -30,44 +31,6 @@ interface GeneratedQuestion {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function cookieSecret() {
-  return createHash("sha256")
-    .update(process.env.QUIZ_SESSION_SECRET || process.env.GEMINI_API_KEY || "")
-    .digest();
-}
-
-function encryptAnswerKey(payload: object) {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", cookieSecret(), iv);
-  const encrypted = Buffer.concat([
-    cipher.update(JSON.stringify(payload), "utf8"),
-    cipher.final(),
-  ]);
-  const tag = cipher.getAuthTag();
-  return [iv, tag, encrypted].map((value) => value.toString("base64url")).join(".");
-}
-
-function decryptAnswerKey(value: string) {
-  try {
-    const [ivPart, tagPart, encryptedPart] = value.split(".");
-    if (!ivPart || !tagPart || !encryptedPart) return null;
-    const decipher = createDecipheriv(
-      "aes-256-gcm",
-      cookieSecret(),
-      Buffer.from(ivPart, "base64url"),
-    );
-    decipher.setAuthTag(Buffer.from(tagPart, "base64url"));
-    const decrypted = Buffer.concat([
-      decipher.update(Buffer.from(encryptedPart, "base64url")),
-      decipher.final(),
-    ]);
-    const parsed: unknown = JSON.parse(decrypted.toString("utf8"));
-    return isRecord(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
 }
 
 function readCookie(request: Request, name: string) {
@@ -189,18 +152,29 @@ export async function POST(request: Request) {
 
   if (body.action === "submit") {
     const answers = body.answers;
-    const encryptedKey = readCookie(request, "studymate_quiz_key");
-    const key = encryptedKey ? decryptAnswerKey(encryptedKey) : null;
-    const storedAnswers = key && Array.isArray(key.answers)
-      ? (key.answers as unknown[])
-      : null;
-    const storedReview = key && Array.isArray(key.review)
-      ? (key.review as unknown[])
-      : null;
+    const sessionId = readCookie(request, "studymate_quiz_key");
+    if (!sessionId) {
+      return NextResponse.json(
+        { error: "This quiz session is invalid or has expired." },
+        { status: 400 },
+      );
+    }
+    const supabase = await createSupabaseServerClient();
+    const { data: session, error: sessionError } = await supabase
+      .from("quiz_sessions")
+      .select("answers, review, expires_at")
+      .eq("id", sessionId)
+      .eq("user_id", supabaseUser.id)
+      .maybeSingle();
+    const storedAnswers =
+      session && Array.isArray(session.answers) ? session.answers : null;
+    const storedReview =
+      session && Array.isArray(session.review) ? session.review : null;
     if (
+      sessionError ||
+      !session ||
+      new Date(session.expires_at).getTime() <= Date.now() ||
       !Array.isArray(answers) ||
-      !key ||
-      key.userId !== supabaseUser.id ||
       !storedAnswers ||
       !storedReview ||
       answers.length !== storedAnswers.length ||
@@ -262,6 +236,11 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    await supabase
+      .from("quiz_sessions")
+      .delete()
+      .eq("id", sessionId)
+      .eq("user_id", supabaseUser.id);
     const correctCount = review.filter((item) => item.isCorrect).length;
     const percentage = Math.round((correctCount / review.length) * 100);
     return NextResponse.json({
@@ -454,16 +433,38 @@ Correct answer indices are zero-based. Explanations must be concise and educatio
       options: question.options,
       type: question.type,
     }));
-    const encryptedKey = encryptAnswerKey({
-      userId: supabaseUser.id,
-      answers: normalizedQuestions.map((question) => question.correctAnswerIndex),
-      review: normalizedQuestions,
-    });
+    const supabase = await createSupabaseServerClient();
+    const sessionId = randomUUID();
+    const expiresAt = new Date(Date.now() + 60 * 60 * 2 * 1000).toISOString();
+    const { error: sessionError } = await supabase
+      .from("quiz_sessions")
+      .insert({
+        id: sessionId,
+        user_id: supabaseUser.id,
+        answers: normalizedQuestions.map(
+          (question) => question.correctAnswerIndex,
+        ),
+        review: normalizedQuestions,
+        expires_at: expiresAt,
+      });
+    if (sessionError) {
+      console.error("Quiz session creation failed", sessionError);
+      return NextResponse.json(
+        { error: "The quiz session could not be created. Please try again." },
+        { status: 502 },
+      );
+    }
     const next = NextResponse.json({ questions: publicQuestions });
-    next.cookies.set("studymate_quiz_key", encryptedKey, {
+    const forwardedProto = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim();
+    const isHttps =
+      forwardedProto === "https" || new URL(request.url).protocol === "https:";
+    next.cookies.set("studymate_quiz_key", sessionId, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttps,
       path: "/",
       maxAge: 60 * 60 * 2,
     });

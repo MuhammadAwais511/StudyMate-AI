@@ -94,9 +94,41 @@ export type StudyGoalRow = {
   updated_at: string;
 };
 
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json }
+  | Json[];
+
 export interface Database {
   public: {
     Tables: {
+      quiz_sessions: {
+        Row: {
+          id: string;
+          user_id: string;
+          answers: Json;
+          review: Json;
+          expires_at: string;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          user_id: string;
+          answers: Json;
+          review: Json;
+          expires_at: string;
+          created_at?: string;
+        };
+        Update: Partial<{
+          answers: Json;
+          review: Json;
+          expires_at: string;
+        }>;
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
