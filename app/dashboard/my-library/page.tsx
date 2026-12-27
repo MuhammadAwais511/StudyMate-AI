@@ -9,7 +9,7 @@ import { getStudentProfile } from "@/utils/supabase/profile";
 import { getMyLibraryResources } from "@/utils/supabase/my-library";
 
 export const metadata: Metadata = {
-  title: "My Library | Marfani AI",
+  title: "My Library | StudyMate AI",
   description: "Your personal collection of saved study resources.",
 };
 

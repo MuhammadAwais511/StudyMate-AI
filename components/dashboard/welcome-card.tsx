@@ -31,7 +31,7 @@ export function WelcomeCard({ fullName }: WelcomeCardProps) {
           </span>
         </h2>
         <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
-          Welcome back to Marfani AI. Ready to continue learning?
+          Welcome back to StudyMate AI. Ready to continue learning?
         </p>
         <div className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-violet-200">
           <span>Small steps make progress</span>

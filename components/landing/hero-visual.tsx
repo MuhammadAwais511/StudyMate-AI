@@ -23,7 +23,7 @@ export function HeroVisual() {
             </span>
             <div>
               <p className="text-sm font-semibold text-foreground">
-                Marfani AI
+                StudyMate AI
               </p>
               <p className="text-xs text-secondary">Your learning space</p>
             </div>

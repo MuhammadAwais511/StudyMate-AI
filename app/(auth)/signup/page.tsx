@@ -4,8 +4,8 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { SignupForm } from "@/components/auth/signup-form";
 
 export const metadata: Metadata = {
-  title: "Create an account | Marfani AI",
-  description: "Create your Marfani AI student learning account.",
+  title: "Create an account | StudyMate AI",
+  description: "Create your StudyMate AI student learning account.",
 };
 
 export default function SignupPage() {

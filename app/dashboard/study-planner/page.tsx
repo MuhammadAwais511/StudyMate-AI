@@ -8,7 +8,7 @@ import { requireAuthenticatedUser } from "@/utils/supabase/authenticated-user";
 import { getStudentProfile } from "@/utils/supabase/profile";
 
 export const metadata: Metadata = {
-  title: "My Study Planner | Marfani AI",
+  title: "My Study Planner | StudyMate AI",
   description: "Plan smarter, stay consistent, and achieve your academic goals.",
 };
 

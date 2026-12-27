@@ -11,7 +11,7 @@ import { searchStudyMaterials } from "@/utils/supabase/study-materials";
 import { getSavedReferenceIds } from "@/utils/supabase/my-library";
 
 export const metadata: Metadata = {
-  title: "Study Materials | Marfani AI",
+  title: "Study Materials | StudyMate AI",
   description: "Search and study published learning materials.",
 };
 

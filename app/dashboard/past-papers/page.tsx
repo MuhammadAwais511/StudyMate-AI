@@ -15,7 +15,7 @@ import { getStudentProfile } from "@/utils/supabase/profile";
 import { getSavedReferenceIds } from "@/utils/supabase/my-library";
 
 export const metadata: Metadata = {
-  title: "Past Papers | Marfani AI",
+  title: "Past Papers | StudyMate AI",
   description: "Search and download published examination past papers.",
 };
 

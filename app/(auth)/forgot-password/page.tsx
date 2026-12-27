@@ -4,8 +4,8 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 
 export const metadata: Metadata = {
-  title: "Reset password | Marfani AI",
-  description: "Request help recovering access to Marfani AI.",
+  title: "Reset password | StudyMate AI",
+  description: "Request help recovering access to StudyMate AI.",
 };
 
 export default function ForgotPasswordPage() {

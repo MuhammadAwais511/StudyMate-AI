@@ -9,8 +9,8 @@ import { getStudentProfile } from "@/utils/supabase/profile";
 import { createSupabaseServerClient } from "@/utils/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Settings | Marfani AI",
-  description: "Manage your Marfani AI account and preferences.",
+  title: "Settings | StudyMate AI",
+  description: "Manage your StudyMate AI account and preferences.",
 };
 
 export default function SettingsPage() {

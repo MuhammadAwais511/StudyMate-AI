@@ -9,8 +9,8 @@ import { requireAuthenticatedUser } from "@/utils/supabase/authenticated-user";
 import { getStudentProfile } from "@/utils/supabase/profile";
 
 export const metadata: Metadata = {
-  title: "My Profile | Marfani AI",
-  description: "View and update your Marfani AI student profile.",
+  title: "My Profile | StudyMate AI",
+  description: "View and update your StudyMate AI student profile.",
 };
 
 export default function StudentProfilePage() {

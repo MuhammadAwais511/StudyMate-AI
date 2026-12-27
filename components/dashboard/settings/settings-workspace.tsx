@@ -336,7 +336,7 @@ export function SettingsWorkspace({
 
           {active === "appearance" ? (
             <div className="space-y-5">
-              <SectionHeading icon={Brush} title="Appearance" description="Choose how Marfani AI appears across the dashboard." />
+              <SectionHeading icon={Brush} title="Appearance" description="Choose how StudyMate AI appears across the dashboard." />
               <div className="grid gap-3 sm:grid-cols-3">
                 {(["dark", "light", "system"] as const).map((theme) => (
                   <button key={theme} type="button" onClick={() => setPrefs({ ...prefs, theme })} className={`rounded-xl border p-4 text-left ${prefs.theme === theme ? "border-primary bg-primary/10" : "border-border bg-background-secondary"}`}>
@@ -379,7 +379,7 @@ export function SettingsWorkspace({
             ) : (
               <div className="space-y-4">
                 <SectionHeading icon={LockKeyhole} title="Security" description="Password management for this account may be handled by Google." />
-                <p className="rounded-lg border border-border bg-background-secondary p-4 text-sm leading-6 text-secondary">This account is associated with Google OAuth. Marfani AI does not store or manage a separate password for it.</p>
+                <p className="rounded-lg border border-border bg-background-secondary p-4 text-sm leading-6 text-secondary">This account is associated with Google OAuth. StudyMate AI does not store or manage a separate password for it.</p>
               </div>
             )
           ) : null}

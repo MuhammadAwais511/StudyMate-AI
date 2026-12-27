@@ -74,11 +74,11 @@ export function SiteFooter() {
                 Awais Ali Marfani
               </p>
               <p className="mt-1 text-xs text-secondary">
-                Full-Stack Developer · Creator of Marfani AI
+                Full-Stack Developer · Creator of StudyMate AI
               </p>
             </div>
             <p className="text-xs text-secondary sm:text-right">
-              © 2026 Marfani AI. All rights reserved.
+              © 2026 StudyMate AI. All rights reserved.
             </p>
           </div>
         </div>

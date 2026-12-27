@@ -556,7 +556,7 @@ export function QuizGenerator({ userId }: { userId: string }) {
           </div>
           <h2 className="mt-4 text-lg font-semibold">Ready when you are</h2>
           <p className="mt-2 text-sm leading-6 text-secondary">
-            Choose your study topic and Marfani AI will create an original,
+            Choose your study topic and StudyMate AI will create an original,
             structured quiz for you.
           </p>
           <div className="mt-5 flex items-center gap-2 text-xs text-secondary">
