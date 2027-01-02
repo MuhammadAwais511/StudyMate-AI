@@ -87,6 +87,27 @@ html {
   }
 }
 
+@keyframes hero-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  @keyframes scroll-line {
+    0% {
+      transform: translateY(-100%);
+    }
+    50%,
+    100% {
+      transform: translateY(225%);
+    }
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 body {
   min-height: 100vh;
   margin: 0;

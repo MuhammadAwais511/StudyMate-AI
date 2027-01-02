@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "StudyMate AI | AI Study Companion",
   description:
-    "Plan classes and study sessions, revise course materials, practice past papers, and generate focused quizzes with an AI-powered learning companion by Awais Ali Marfani.",
+    "Plan classes and study sessions, revise course materials, practice past papers, and generate focused quizzes with an AI-powered learning companion by Muhammad Awais.",
   verification: {
     google: "wv_KcW_9amdQHJZLkvr_Cbkg2gg3JLhMadk88Hv9PRs",
   },

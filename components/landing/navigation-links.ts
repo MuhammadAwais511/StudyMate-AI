@@ -7,9 +7,9 @@ import {
 } from "lucide-react";
 
 export const navigationLinks = [
-  { label: "Home", href: "#home" },
-  { label: "Features", href: "#features" },
-  { label: "About", href: "#about" },
+  { label: "Home", href: "/" },
+  { label: "Features", href: "/#features" },
+  { label: "About", href: "/about" },
 ] as const;
 
 export const studyToolLinks = [

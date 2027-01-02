@@ -71,7 +71,7 @@ export function SiteFooter() {
                 Created &amp; Developed by
               </p>
               <p className="mt-1 text-lg font-semibold text-foreground">
-                Awais Ali Marfani
+                Muhammad Awais
               </p>
               <p className="mt-1 text-xs text-secondary">
                 Full-Stack Developer · Creator of StudyMate AI

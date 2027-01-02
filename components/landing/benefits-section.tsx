@@ -22,7 +22,7 @@ export function BenefitsSection() {
             learning smarter, easier, and more accessible for students.
           </p>
           <p>
-            Created and developed by Awais Ali Marfani, a student developer passionate
+            Created and developed by Muhammad Awais, a student developer passionate
             about full-stack development, modern web technologies, and
             AI-powered applications.
           </p>
